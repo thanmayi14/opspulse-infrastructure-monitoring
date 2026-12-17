@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import Service from './Service.js';
+import Incident from './Incident.js';
 import {
   createHeartbeatToken,
   hashHeartbeatToken,
@@ -16,6 +17,7 @@ const MAX_HEARTBEAT_TIMEOUT = 86400;
 function publicService(service) {
   const result = service.toObject ? service.toObject() : { ...service };
   delete result.heartbeatTokenHash;
+  delete result.hasIncidentHistory;
   delete result.__v;
   return result;
 }
@@ -75,7 +77,10 @@ function invalidId(id) {
   return !mongoose.isValidObjectId(id);
 }
 
-export default function makeServiceController({ ServiceModel = Service } = {}) {
+export default function makeServiceController({
+  ServiceModel = Service,
+  IncidentModel = Incident,
+} = {}) {
   return {
     async list(_req, res) {
       const services = await ServiceModel.find().select('-heartbeatTokenHash').sort({ name: 1 });
@@ -152,8 +157,24 @@ export default function makeServiceController({ ServiceModel = Service } = {}) {
       if (invalidId(req.params.serviceId)) {
         return res.status(400).json({ message: 'Invalid service ID' });
       }
-      const service = await ServiceModel.findByIdAndDelete(req.params.serviceId);
-      if (!service) return res.status(404).json({ message: 'Service not found' });
+      const hasIncidentHistory = await IncidentModel.exists({ service: req.params.serviceId });
+      if (hasIncidentHistory) {
+        return res.status(409).json({
+          message: 'Cannot delete a service referenced by incident history',
+        });
+      }
+      const service = await ServiceModel.findOneAndDelete({
+        _id: req.params.serviceId,
+        status: 'healthy',
+        hasIncidentHistory: { $ne: true },
+      });
+      if (!service) {
+        const stillExists = await ServiceModel.exists({ _id: req.params.serviceId });
+        if (!stillExists) return res.status(404).json({ message: 'Service not found' });
+        return res.status(409).json({
+          message: 'Cannot delete a service unless it is healthy and has no incident history',
+        });
+      }
       return res.sendStatus(204);
     },
 

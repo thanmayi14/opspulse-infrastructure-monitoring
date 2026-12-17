@@ -19,6 +19,11 @@ const serviceSchema = new mongoose.Schema(
       default: 'healthy',
       required: true,
     },
+    hasIncidentHistory: {
+      type: Boolean,
+      default: false,
+      select: false,
+    },
     heartbeatIntervalSeconds: {
       type: Number,
       min: 10,
@@ -49,6 +54,7 @@ const serviceSchema = new mongoose.Schema(
     toJSON: {
       transform: (_doc, ret) => {
         delete ret.heartbeatTokenHash;
+        delete ret.hasIncidentHistory;
         delete ret.__v;
         return ret;
       },

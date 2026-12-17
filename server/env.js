@@ -25,6 +25,7 @@ export function getConfig(env = process.env) {
     mongoUri: env.MONGODB_URI,
     jwtSecret,
     port,
+    clientOrigin: env.CLIENT_ORIGIN || '*',
     adminEmail: env.ADMIN_EMAIL || '',
     adminPassword: env.ADMIN_PASSWORD || '',
   };

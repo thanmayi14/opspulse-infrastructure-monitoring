@@ -25,7 +25,9 @@ Install the server dependencies with `npm install` from `server`, then run
 Passwords are stored as bcrypt hashes; the API issues short-lived signed JWTs.
 Role changes increment a per-user token version. Authenticated requests check
 that version against MongoDB, so a role change invalidates all existing tokens
-for that account immediately; the user must log in again.
+for that account immediately; the user must log in again. A request that has
+already passed authorization can finish if a role change happens while its
+handler is running; the MVP does not serialize in-flight actions.
 The `server` app is separately importable from its process entry point so
 request handling can be tested without starting the listener.
 
@@ -42,7 +44,9 @@ Run backend tests from the repository root with `npm --prefix server test`.
 ## Service health monitoring
 
 Admins and DevOps Engineers can create, edit, delete, and rotate a service's
-heartbeat token. Any signed-in workspace user can list and view services.
+heartbeat token. Deletion returns `409` while any incident references the
+service, preserving incident history; only healthy services without incident
+history can be deleted. Any signed-in workspace user can list and view services.
 Service management is available at `/api/services`; new services accept a
 `name`, optional `description`, `heartbeatIntervalSeconds` (10–3600, defaults
 to 60), and `heartbeatTimeoutSeconds` (20–86400, defaults to 120 and must be
@@ -56,5 +60,32 @@ health. Do not put heartbeat tokens in URLs or logs.
 
 The server process independently runs a health sweep every 15 seconds. It marks
 services down once their configured timeout elapses, even if nobody is viewing
-the dashboard; this phase does not create incidents. The process entry point
-starts the job after the MongoDB connection and stops it during shutdown.
+the dashboard. Since Phase 3, the same monitoring job also ensures each down
+service has an active incident. The process entry point starts the job after
+the MongoDB connection and stops it during shutdown.
+
+## Incidents and realtime updates
+
+When a service is marked down, OpsPulse opens one active incident for that
+service. A partial unique index on active incidents and duplicate-key handling
+protect this invariant during concurrent sweeps. Incident history is available
+at `GET /api/incidents` and `GET /api/incidents/:incidentId`. Admins and DevOps
+Engineers can acknowledge, assign, and resolve incidents with
+`POST /api/incidents/:incidentId/acknowledge`,
+`POST /api/incidents/:incidentId/assign` (`{ "assigneeId": "<user-id>" }`), and
+`POST /api/incidents/:incidentId/resolve`
+(`{ "resolutionNote": "What fixed the outage" }`). Assignees must be existing
+members of the single workspace; only Admins and DevOps Engineers may perform
+incident actions. Each state change appends its actor, timestamp, action, and
+details to the audit timeline; resolved incidents are retained as history and
+do not block a future outage incident. A heartbeat that restores service health
+does not automatically resolve an active incident; resolution remains an
+operator action.
+
+Socket.IO clients authenticate with `{ auth: { token: "<JWT>" } }`; the server
+checks the current user and token version before admitting the connection.
+Authenticated sockets join the single workspace room and receive
+`incident:update` events for incident creation and state changes. Clients cannot
+choose or join arbitrary rooms. Sockets are disconnected when their JWT expires.
+Set `CLIENT_ORIGIN` to the frontend origin in deployment; the example
+environment uses the local Vite origin.

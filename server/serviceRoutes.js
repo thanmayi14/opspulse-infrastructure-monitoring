@@ -3,9 +3,9 @@ import makeServiceController from './serviceController.js';
 import { authorize } from './authMiddleware.js';
 import { USER_ROLES } from './User.js';
 
-export default function createServiceRouter({ ServiceModel }) {
+export default function createServiceRouter({ ServiceModel, IncidentModel }) {
   const router = Router();
-  const controller = makeServiceController({ ServiceModel });
+  const controller = makeServiceController({ ServiceModel, IncidentModel });
   const canManageServices = authorize(USER_ROLES.ADMIN, USER_ROLES.DEVOPS);
 
   router.get('/', controller.list);
