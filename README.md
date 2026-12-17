@@ -38,3 +38,23 @@ multiple initial Admins. Startup waits for Mongoose indexes before bootstrapping
 ensuring the database constraint is active before the server accepts requests.
 
 Run backend tests from the repository root with `npm --prefix server test`.
+
+## Service health monitoring
+
+Admins and DevOps Engineers can create, edit, delete, and rotate a service's
+heartbeat token. Any signed-in workspace user can list and view services.
+Service management is available at `/api/services`; new services accept a
+`name`, optional `description`, `heartbeatIntervalSeconds` (10–3600, defaults
+to 60), and `heartbeatTimeoutSeconds` (20–86400, defaults to 120 and must be
+at least the interval).
+
+The create and token-rotation responses show a cryptographically random
+heartbeat token once. Store it in the monitored service; OpsPulse persists
+only its SHA-256 hash. Send it in the `x-heartbeat-token` header to
+`POST /api/heartbeat`. A valid heartbeat updates the last-seen time and restores
+health. Do not put heartbeat tokens in URLs or logs.
+
+The server process independently runs a health sweep every 15 seconds. It marks
+services down once their configured timeout elapses, even if nobody is viewing
+the dashboard; this phase does not create incidents. The process entry point
+starts the job after the MongoDB connection and stops it during shutdown.
