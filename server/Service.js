@@ -48,6 +48,11 @@ const serviceSchema = new mongoose.Schema(
       required: true,
       select: false,
     },
+    dependencies: [{
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Service',
+      default: [],
+    }],
   },
   {
     timestamps: true,
