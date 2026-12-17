@@ -2,14 +2,18 @@ import express from 'express';
 import cors from 'cors';
 import User from './User.js';
 import Service from './Service.js';
+import Incident from './Incident.js';
 import { createAuthMiddleware } from './authMiddleware.js';
 import createAuthRouter from './authRoutes.js';
 import createServiceRouter from './serviceRoutes.js';
 import createHeartbeatRouter from './heartbeatRoutes.js';
+import createIncidentRouter from './incidentRoutes.js';
 
 export function createApp({
   UserModel = User,
   ServiceModel = Service,
+  IncidentModel = Incident,
+  ioRef = { current: null },
   jwtSecret = process.env.JWT_SECRET,
 } = {}) {
   const app = express();
@@ -22,7 +26,12 @@ export function createApp({
   app.use(
     '/api/services',
     createAuthMiddleware(jwtSecret, UserModel),
-    createServiceRouter({ ServiceModel }),
+    createServiceRouter({ ServiceModel, IncidentModel }),
+  );
+  app.use(
+    '/api/incidents',
+    createAuthMiddleware(jwtSecret, UserModel),
+    createIncidentRouter({ IncidentModel, UserModel, ioRef }),
   );
   app.use((_req, res) => res.status(404).json({ message: 'Not found' }));
   app.use((error, _req, res, _next) => {

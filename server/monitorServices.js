@@ -31,6 +31,7 @@ export async function checkExpiredServices(ServiceModel, now = new Date()) {
 
 export function startMonitoringJob({
   ServiceModel,
+  onServiceDown,
   scheduler = cron,
   logger = console,
   expression = '*/15 * * * * *',
@@ -40,6 +41,16 @@ export function startMonitoringJob({
   const task = scheduler.schedule(expression, async () => {
     try {
       await checkExpiredServices(ServiceModel);
+      if (onServiceDown) {
+        const downServices = await ServiceModel.find({ status: 'down' }).lean();
+        for (const service of downServices) {
+          try {
+            await onServiceDown(service);
+          } catch (error) {
+            logger.error(`Incident creation failed for service ${service._id}:`, error);
+          }
+        }
+      }
     } catch (error) {
       logger.error('Service health monitoring failed:', error);
     }
