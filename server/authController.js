@@ -89,7 +89,7 @@ export default function makeAuthController({ UserModel = User, jwtSecret }) {
       const updatedUser = await UserModel.findOneAndUpdate(
         { _id: req.params.userId, role: { $ne: role } },
         { $set: { role }, $inc: { tokenVersion: 1 } },
-        { new: true, runValidators: true },
+        { returnDocument: 'after', runValidators: true },
       );
       if (updatedUser) return res.json({ user: getPublicUser(updatedUser) });
 
