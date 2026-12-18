@@ -7,6 +7,7 @@ import Dashboard from './pages/Dashboard';
 import Services from './pages/Services';
 import Incidents from './pages/Incidents';
 import Dependencies from './pages/Dependencies';
+import Runbooks from './pages/Runbooks';
 import AppLayout from './AppLayout';
 
 function ProtectedRoute({ children }) {
@@ -60,6 +61,15 @@ export default function App() {
         element={
           <ProtectedRoute>
             <Dependencies />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/runbooks"
+        element={
+          <ProtectedRoute>
+            <Runbooks />
           </ProtectedRoute>
         }
       />

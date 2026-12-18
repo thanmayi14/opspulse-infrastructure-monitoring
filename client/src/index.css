@@ -2055,3 +2055,319 @@ textarea:focus-visible {
     gap: 10px;
   }
 }
+
+/* ========================================
+   RUNBOOKS PAGE
+======================================== */
+
+.runbooks-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.runbooks-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.runbooks-header-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* Runbook summary */
+
+.runbooks-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: fit-content;
+  min-width: 210px;
+  padding: 18px 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.runbooks-summary-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: rgb(8 145 178 / 15%);
+  color: var(--accent-light);
+}
+
+.runbooks-summary > div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.runbooks-summary strong {
+  color: var(--text-primary);
+  font-size: 22px;
+}
+
+.runbooks-summary span {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+/* Runbook list and cards */
+
+.runbook-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.runbook-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.runbook-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.runbook-card-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.runbook-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: rgb(8 145 178 / 15%);
+  color: var(--accent-light);
+}
+
+.runbook-card-title h2 {
+  margin: 0 0 6px;
+  color: var(--text-primary);
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.runbook-date {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.runbook-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.runbook-card-actions .danger {
+  color: var(--danger);
+}
+
+.runbook-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.runbook-tags span {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface-input);
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.runbook-content {
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-input);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Create and edit form */
+
+.runbook-form-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.runbook-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.runbook-form > label,
+.runbook-form-grid > label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.runbook-form input,
+.runbook-form textarea,
+.runbook-form select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface-input);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+}
+
+.runbook-form textarea {
+  min-height: 180px;
+  resize: vertical;
+  line-height: 1.7;
+}
+
+.runbook-form input::placeholder,
+.runbook-form textarea::placeholder {
+  color: #64748b;
+}
+
+.runbook-form input:focus,
+.runbook-form textarea:focus,
+.runbook-form select:focus {
+  outline: none;
+  border-color: var(--accent-hover);
+  box-shadow: 0 0 0 3px rgb(34 211 238 / 10%);
+}
+
+.runbook-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.runbook-character-count {
+  align-self: flex-end;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.runbook-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+/* Empty state */
+
+.runbooks-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 280px;
+  text-align: center;
+}
+
+.runbooks-empty > svg {
+  color: var(--accent-light);
+}
+
+.runbooks-empty h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 19px;
+}
+
+.runbooks-empty p {
+  max-width: 420px;
+  margin: 0 0 8px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.runbooks-empty button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Responsive Runbooks page */
+
+@media (max-width: 900px) {
+  .runbook-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .runbooks-header-actions {
+    width: 100%;
+  }
+
+  .runbooks-header-actions button {
+    flex: 1;
+  }
+
+  .runbook-form-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .runbook-card {
+    padding: 18px;
+  }
+
+  .runbook-form-actions {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 420px) {
+  .runbooks-header-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .runbooks-summary {
+    width: 100%;
+  }
+
+  .runbook-card-header {
+    flex-wrap: wrap;
+  }
+}

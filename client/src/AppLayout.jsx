@@ -6,6 +6,7 @@ import {
   Server,
   AlertTriangle,
   Network,
+  BookOpen,
   LogOut,
 } from 'lucide-react';
 import { useAuth } from './context/AuthContext';
@@ -31,6 +32,11 @@ const navigationItems = [
     label: 'Dependencies',
     path: '/dependencies',
     icon: Network,
+  },
+  {
+    label: 'Runbooks',
+    path: '/runbooks',
+    icon: BookOpen,
   },
 ];
 
