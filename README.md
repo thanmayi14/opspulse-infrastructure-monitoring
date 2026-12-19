@@ -1,461 +1,404 @@
 # OpsPulse – Infrastructure Monitoring & Incident Management Platform
 
-**OpsPulse** is a full-stack infrastructure monitoring and incident management platform built using the MERN stack. It helps teams monitor service health, detect outages, manage incidents and receive real-time operational updates.
+OpsPulse is a MERN-stack infrastructure monitoring and incident management application designed to help teams monitor services, detect outages, manage incidents, track service dependencies, and maintain operational runbooks through a centralized dashboard.
 
-The application provides role-based access control, automated heartbeat monitoring, incident tracking, audit timelines and real-time notifications.
+## Live Demo
 
-**Live Demo:** [Add your Vercel production URL]
+- **Frontend:** https://opspulse-infrastructure-monitoring.vercel.app
+- **Backend API:** https://opspulse-api-2bmb.onrender.com
+- **GitHub Repository:** https://github.com/thanmayi14/opspulse-infrastructure-monitoring
 
-**Backend API:** https://opspulse-api-2bmb.onrender.com
+> The backend may take a short time to respond after inactivity because of hosting cold starts.
 
-**GitHub Repository:** https://github.com/thanmayi14/opspulse-infrastructure-monitoring
+## Features
 
----
+### Authentication and Access Control
+- User authentication using JWT.
+- Password hashing with bcrypt.
+- Role-based access control.
+- Admin user management and role updates.
+- Protected application routes.
 
-## 1. Problem Statement
-
-Infrastructure downtime can affect application availability, user experience and business operations. Without continuous monitoring and a structured incident management process, teams may struggle to identify service failures and coordinate recovery activities.
-
-OpsPulse addresses this problem by providing a centralized platform to:
-
-- Monitor the health of infrastructure services.
-- Detect service failures through heartbeat monitoring.
-- Automatically create incidents when services go down.
-- Track incident acknowledgement, assignment and resolution.
-- Maintain an audit history of incident activities.
-- Deliver real-time updates to authenticated users.
-
-## 2. Key Features
-
-### Authentication and Role-Based Access Control
-- User registration and login.
-- Secure password hashing using bcrypt.
-- JWT-based authentication.
-- Three roles: Admin, DevOps Engineer and Developer.
-- Admin-controlled user role management.
-- Token invalidation when user roles change.
-
-### Service Health Monitoring
-- Create, view, edit and delete monitored services.
-- Configure heartbeat intervals and timeout values.
-- Generate secure heartbeat tokens.
-- Validate incoming heartbeat requests.
-- Automatically identify unhealthy services.
-- Restore service health when valid heartbeats resume.
+### Service Monitoring
+- Register and manage monitored services.
+- Heartbeat-based service health tracking.
+- Detect services that stop sending heartbeats.
+- Automatically identify service outages.
+- Generate incidents when monitored services become unavailable.
 
 ### Incident Management
-- Automatically create incidents when monitored services go down.
-- View active incidents and incident history.
-- Acknowledge incidents.
-- Assign incidents to workspace members.
-- Resolve incidents with resolution notes.
-- Maintain an audit timeline of incident actions.
+- View and manage incidents.
+- Track incident status and lifecycle.
+- Associate incidents with monitored services.
+- Maintain incident history and audit information.
 
-### Real-Time Updates
-- Socket.IO integration.
-- Real-time incident creation and status updates.
-- JWT authentication for WebSocket connections.
-- Automatic disconnection of expired sessions.
+### Service Dependencies
+- Track relationships between services.
+- Manage service dependency information.
+- Restrict dependency modifications to authorized roles.
 
 ### Runbook Management
-- Create, view, edit and delete operational runbooks.
-- Organize operational response instructions for incident handling.
+- Create and manage operational runbooks.
+- Associate runbooks with services and incidents.
+- Provide operational information for incident response.
 
-## 3. Technology Stack
+### Dashboard
+- Centralized overview of infrastructure operations.
+- Navigation across services, incidents, dependencies, and runbooks.
 
-| Component | Technologies |
+## Application Screenshots
+
+### Login
+![OpsPulse Login](screenshots/login.png)
+
+### Dashboard
+![OpsPulse Dashboard](screenshots/dashboard.png)
+
+### Service Management
+![OpsPulse Services](screenshots/services.png)
+
+### Service Dependencies
+![OpsPulse Dependencies](screenshots/dependencies.png)
+
+### Incident Management
+![OpsPulse Incidents](screenshots/incidents.png)
+
+### Incident Details
+![OpsPulse Incident Details](screenshots/05-incident-details.png)
+
+### Runbook Management
+![OpsPulse Runbooks](screenshots/06-runbooks.png)
+
+## Technology Stack
+
+| Layer | Technologies |
 |---|---|
-| Frontend | React.js, Vite, JavaScript |
+| Frontend | React, Vite, JavaScript |
 | Backend | Node.js, Express.js |
 | Database | MongoDB, Mongoose |
 | Authentication | JWT, bcrypt |
-| Real-time communication | Socket.IO |
-| API communication | Axios |
-| Testing | Node.js Test Runner, Supertest |
-| Version control | Git, GitHub |
-| Backend deployment | Render |
-| Frontend deployment | Vercel |
-| Database hosting | MongoDB Atlas |
-| AI development assistance | Code0 VS Code Extension |
+| API Communication | Axios, REST APIs |
+| Real-time Backend | Socket.IO |
+| Frontend Hosting | Vercel |
+| Backend Hosting | Render |
+| Version Control | Git, GitHub |
 
-## 4. Application Architecture
+## Architecture
 
 OpsPulse follows a client-server architecture.
 
 ```text
-              USER
-                |
-                v
-       React + Vite Frontend
-             (Vercel)
-                |
-         HTTP / REST API
-                |
-                v
-       Node.js + Express API
-             (Render)
-                |
-        -----------------
-        |       |       |
-        v       v       v
-      Auth   Services Incidents
-        |       |       |
-        -----------------
-                |
-                v
-          MongoDB Atlas
-                |
-                v
-       Monitoring Background Job
-                |
-                v
-       Incident Detection
-                |
-                v
-       Socket.IO Notifications
-                |
-                v
-       React Dashboard Updates
+                 User
+                  |
+                  v
+          React Frontend
+             (Vite)
+                  |
+                  v
+           Axios API Client
+                  |
+                  v
+          Express REST API
+                  |
+        +---------+---------+
+        |         |         |
+        v         v         v
+   Authentication Services Incidents
+        |         |         |
+        +---------+---------+
+                  |
+                  v
+             MongoDB
+             (Mongoose)
+
+        Background Monitoring
+                  |
+                  v
+          Heartbeat Checks
+                  |
+                  v
+        Automatic Incident Creation
+
+        Socket.IO Backend
+        for Incident Events
 ```
 
-### Architecture Overview
+The frontend communicates with the backend through REST APIs. The backend uses Mongoose to interact with MongoDB. A scheduled monitoring process checks service heartbeats and detects unavailable services.
 
-- The React frontend provides the user interface and dashboard.
-- Axios communicates with the Express REST API.
-- Express handles authentication, authorization and business logic.
-- Mongoose manages MongoDB database operations.
-- MongoDB Atlas stores users, services, incidents and related records.
-- A background monitoring job checks service health every 15 seconds.
-- Socket.IO broadcasts authenticated real-time incident updates.
-
-## 5. Project Structure
+## Project Structure
 
 ```text
-opspulse-infrastructure-monitoring/
-│
+OpsPulse/
+|
 ├── client/
 │   ├── src/
-│   ├── public/
-│   ├── package.json
-│   └── vite.config.js
-│
+│   │   ├── components/
+│   │   ├── context/
+│   │   │   └── AuthContext.jsx
+│   │   ├── layouts/
+│   │   ├── pages/
+│   │   │   ├── Login.jsx
+│   │   │   ├── Dashboard.jsx
+│   │   │   ├── Services.jsx
+│   │   │   ├── Incidents.jsx
+│   │   │   ├── Dependencies.jsx
+│   │   │   └── Runbooks.jsx
+│   │   └── services/
+│   │       └── api.js
+│   ├── vercel.json
+│   └── package.json
+|
 ├── server/
-│   ├── server.js
-│   ├── app.js
-│   ├── db.js
-│   ├── env.js
-│   ├── authService.js
-│   ├── monitorServices.js
-│   ├── incidentService.js
-│   ├── socket.js
 │   ├── User.js
 │   ├── Service.js
 │   ├── Incident.js
-│   ├── package.json
-│   └── .env.example
-│
+│   ├── Runbook.js
+│   ├── authController.js
+│   ├── authService.js
+│   ├── authMiddleware.js
+│   ├── authRoutes.js
+│   ├── serviceController.js
+│   ├── serviceRoutes.js
+│   ├── heartbeatService.js
+│   ├── heartbeatRoutes.js
+│   ├── monitorServices.js
+│   ├── incidentController.js
+│   ├── incidentService.js
+│   ├── incidentRoutes.js
+│   ├── runbookController.js
+│   ├── runbookRoutes.js
+│   ├── socket.js
+│   ├── app.js
+│   ├── server.js
+│   ├── env.js
+│   ├── auth.test.js
+│   ├── service.test.js
+│   ├── socket.test.js
+│   ├── mongo.integration.test.js
+│   └── package.json
+|
 └── README.md
 ```
 
-## 6. Installation and Setup
+## Getting Started
 
 ### Prerequisites
 
 - Node.js and npm
-- MongoDB Atlas account or local MongoDB installation
+- MongoDB local installation or MongoDB Atlas account
 - Git
-- VS Code
+- VS Code or another code editor
 
-### Step 1: Clone the Repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/thanmayi14/opspulse-infrastructure-monitoring.git
-
 cd opspulse-infrastructure-monitoring
 ```
 
-### Step 2: Configure the Backend
-
-Navigate to the server directory:
+### 2. Configure the Backend
 
 ```bash
 cd server
 npm install
 ```
 
-Copy `.env.example` to `.env` and configure the environment variables.
+Create a `.env` file using the provided `.env.example` as a reference.
 
-Example:
+Configure the required environment variables, including:
 
-```env
-PORT=3000
-MONGODB_URI=your_mongodb_connection_string
-JWT_SECRET=your_random_secret_of_at_least_32_characters
-ADMIN_EMAIL=admin@example.com
-ADMIN_PASSWORD=your_secure_admin_password
-CLIENT_ORIGIN=http://localhost:5173
-```
+- `MONGODB_URI` – MongoDB connection string.
+- `JWT_SECRET` – Strong, randomly generated JWT signing secret.
+- `PORT` – Backend server port.
+- Admin bootstrap credentials, if using the bootstrap functionality.
+- `CLIENT_ORIGIN` – Allowed frontend origin.
 
-**Important:**
-- Replace the MongoDB connection string with your own.
-- Use a strong random JWT secret of at least 32 characters.
-- Set both Admin bootstrap variables to create the initial Admin account.
-- The Admin bootstrap hashes the password and does nothing once an Admin already exists.
-- Keep `.env` private. Never commit credentials to GitHub.
+Refer to `server/.env.example` for the exact variable names and expected configuration.
 
-### Step 3: Start the Backend
-
-From the `server` directory:
+### 3. Start the Backend
 
 ```bash
 npm run dev
 ```
 
-The backend runs on:
+The backend uses the configured port, connects to MongoDB, initializes required indexes, and bootstraps the Admin account when configured.
 
-```text
-http://localhost:3000
-```
+### 4. Configure the Frontend
 
-### Step 4: Configure the Frontend
-
-Open another terminal and navigate to the client directory:
+Open a separate terminal:
 
 ```bash
 cd client
 npm install
 ```
 
-Create a `.env` file inside `client`:
+Create a `.env` file and configure:
 
 ```env
 VITE_API_URL=http://localhost:3000/api
 ```
 
-### Step 5: Start the Frontend
+Use the appropriate backend URL and port for your local configuration.
+
+### 5. Start the Frontend
 
 ```bash
 npm run dev
 ```
 
-The Vite development server normally runs at:
+Open the local URL displayed by Vite in your browser.
 
-```text
-http://localhost:5173
-```
+## Testing
 
-Open the URL in your browser to access OpsPulse.
+The backend uses Node.js's built-in test runner.
 
-## 7. Environment Variables
-
-### Backend
-
-| Variable | Description |
-|---|---|
-| PORT | Backend server port; defaults to 3000 |
-| MONGODB_URI | MongoDB connection string |
-| JWT_SECRET | Secret used to sign JWTs |
-| ADMIN_EMAIL | Initial Admin email |
-| ADMIN_PASSWORD | Initial Admin password |
-| CLIENT_ORIGIN | Allowed frontend origin |
-
-### Frontend
-
-| Variable | Description |
-|---|---|
-| VITE_API_URL | Backend API base URL |
-
-For production deployment, configure these variables in the respective hosting dashboards instead of committing environment files.
-
-## 8. API Endpoints
-
-### Authentication
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/auth/register` | Register a user |
-| POST | `/api/auth/login` | Authenticate a user |
-| GET | `/api/auth/me` | Get current user |
-| GET | `/api/auth/users` | List users (Admin) |
-| PATCH | `/api/auth/users/:userId/role` | Change user role (Admin) |
-
-### Services and Monitoring
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/services` | List services |
-| POST | `/api/services` | Create service |
-| POST | `/api/heartbeat` | Submit service heartbeat |
-
-Service management also supports editing, deleting and rotating heartbeat tokens through the service API.
-
-### Incidents
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/incidents` | List incidents |
-| GET | `/api/incidents/:incidentId` | Get incident details |
-| POST | `/api/incidents/:incidentId/acknowledge` | Acknowledge incident |
-| POST | `/api/incidents/:incidentId/assign` | Assign incident |
-| POST | `/api/incidents/:incidentId/resolve` | Resolve incident |
-
-Authenticated requests use:
-
-```http
-Authorization: Bearer <JWT>
-```
-
-Heartbeat requests use:
-
-```http
-x-heartbeat-token: <HEARTBEAT_TOKEN>
-```
-
-## 9. Testing and Validation
-
-Backend tests can be executed from the repository root:
+Run backend tests:
 
 ```bash
-npm --prefix server test
+cd server
+npm test
 ```
 
-The integration tests use a separate test database. Configure `MONGODB_TEST_URI` with a database name ending in `_test` or `-test`.
+The repository contains the following backend test files:
 
-If it is not configured, tests use:
+| Test file | Main coverage |
+|---|---|
+| `auth.test.js` | Authentication, JWT validation, roles and Admin operations |
+| `service.test.js` | Heartbeats, monitoring and scheduled health checks |
+| `socket.test.js` | Socket authentication, rooms and incident event broadcasting |
+| `mongo.integration.test.js` | MongoDB-backed authentication, services, incidents, runbooks and lifecycle operations |
+
+**Important:** The MongoDB integration test requires a dedicated test database. Configure `MONGODB_TEST_URI` to point to a disposable database whose name meets the test's safety check. The integration test clears application collections. Never point it at a production database.
+
+The frontend currently has build and lint scripts but no dedicated frontend test suite.
+
+## Deployment
+
+### Frontend – Vercel
+
+The React frontend is deployed on Vercel.
+
+- Root directory: `client`
+- Configure `VITE_API_URL` as a build-time environment variable.
+- The repository includes `client/vercel.json` to support client-side routing.
+
+### Backend – Render
+
+The Express backend is deployed on Render.
+
+- Root directory: `server`
+- Start command: `npm start`
+- Configure the required MongoDB, JWT, port, Admin bootstrap, and frontend-origin environment variables in the Render dashboard.
+
+The backend health endpoint is:
 
 ```text
-mongodb://127.0.0.1:27017/opspulse_test
+GET /api/health
 ```
 
-The tests clear collections only in the designated test database.
+> Deployment configuration and environment variables should be checked in the hosting dashboards. Do not commit real credentials or `.env` files.
 
-### Important Validation Areas
+## AI-Assisted Development Experience – Code0
 
-- User registration and login.
-- Password hashing and JWT authentication.
-- Role-based authorization.
-- Service creation and heartbeat validation.
-- Automatic service health monitoring.
-- Incident creation and state transitions.
-- Incident audit history.
-- Socket.IO authentication and updates.
-- Database constraints and duplicate incident prevention.
+Code0 was used as a development assistance and repository analysis tool during the project. Its findings were reviewed against the actual repository rather than accepted without verification.
 
-## Screenshots
+### Activity 1 – Repository Architecture Analysis
 
-### 1. Login Page
-![OpsPulse Login](screenshots/login.png)
+**Objective:** Understand the existing application structure and its main components.
 
-### 2. Dashboard
-![OpsPulse Dashboard](screenshots/dashboard.png)
+**Code0 contribution:**
+- Inspected the React frontend and Express backend.
+- Identified application pages, authentication modules, database models, monitoring logic, incident handling, and runbook functionality.
+- Reviewed the separation between frontend API communication and backend services.
 
-### 3. Services Management
-![Services Page](screenshots/services.png)
+**Independent verification:**
+- Confirmed the repository path and active branch.
+- Checked the identified source files and application structure.
+- Reviewed the frontend routing and backend API mounting.
 
-### 4. Incident Management
-![Incidents Page](screenshots/incidents.png)
+**Outcome:** Established a clear understanding of the application's architecture and identified areas where the repository still contains unused scaffolding.
 
-### 5. Incident Details and Audit Timeline
-![Incident Details](screenshots/05-incident-details.png)
+### Activity 2 – Security and Error-Handling Review
 
-### 6. Service Dependencies
-![Service Dependencies](screenshots/dependencies.png)
+**Objective:** Identify possible security and validation weaknesses.
 
-### 7. Runbook Management
-![Runbooks Page](screenshots/06-runbooks.png)
+**Code0 contribution:**
+- Reviewed authentication routes and controller logic.
+- Examined password validation, email validation, JWT configuration, and CORS settings.
+- Reported potential improvements to authentication protection and input validation.
 
+**Independent verification:**
+- Checked the reported findings against the corresponding authentication, environment, and application configuration files.
+- Distinguished confirmed configuration or validation gaps from risks that could not be confirmed without inspecting runtime secrets.
 
-## Testing and Validation
+**Outcome:** Identified improvements involving authentication rate limiting, password byte-length handling, email validation, JWT secret provisioning, and explicit CORS configuration.
 
-The major application workflows were tested to verify functionality and reliability.
+### Activity 3 – Automated Test Coverage Review
 
-| Feature | Validation |
-|---|---|
-| Authentication | Registration and login tested |
-| Service Management | Service creation and heartbeat token validation tested |
-| Health Monitoring | Healthy and down service states verified |
-| Incident Detection | Automatic incident creation after service timeout tested |
-| Incident Management | Acknowledgement and resolution workflows tested |
-| Runbooks | Runbook creation, editing and deletion tested |
-| Backend | Automated backend test suite executed |
+**Objective:** Understand existing backend test coverage and identify missing test scenarios.
 
-### Known Limitations
-- The application currently supports a single workspace.
-- User role management is available through protected backend APIs; a dedicated frontend user-management page is not currently included.
-- Incident resolution requires an operator action, even after service health is restored.
+**Code0 contribution:**
+- Inspected the backend test files and package scripts.
+- Mapped authentication, service monitoring, Socket.IO, and MongoDB integration test coverage.
+- Identified additional edge cases that could benefit from regression tests.
 
-## 11. Deployment
+**Independent verification:**
+- Checked the test file names, declared test cases, package scripts, and integration-test database safety checks.
+- Reviewed the distinction between mocked tests and MongoDB-backed integration tests.
 
-OpsPulse is deployed using the following services:
+**Outcome:** Identified 20 declared backend test cases and the absence of a dedicated frontend test suite. This was a coverage review; tests were not executed as part of this activity.
 
-| Component | Platform |
-|---|---|
-| Frontend | Vercel |
-| Backend API | Render |
-| Database | MongoDB Atlas |
+### Activity 4 – Service Dependency Deletion Analysis
 
-### Production Configuration
+**Objective:** Investigate whether deleting a service can leave invalid dependency references.
 
-- The frontend is deployed from the `client` directory.
-- The backend is deployed from the `server` directory.
-- The frontend uses `VITE_API_URL` to communicate with the deployed backend.
-- The backend uses `CLIENT_ORIGIN` to configure the frontend origin for cross-origin and Socket.IO connections.
+**Code0 contribution:**
+- Traced dependency storage in `server/Service.js`.
+- Reviewed the `remove()` function in `server/serviceController.js`.
+- Examined inbound dependency cleanup and existing integration-test coverage.
+- Identified possible failure and concurrency scenarios.
 
-**Backend URL:** https://opspulse-api-2bmb.onrender.com
+**Independent verification:**
+- Checked the dependency model, deletion logic, and integration-test assertions.
+- Confirmed that the existing test checks deletion of a service that owns a dependency, rather than directly checking deletion of a referenced target service.
 
-**Frontend URL:** [Add your Vercel URL]
+**Outcome:** Inbound references are normally cleaned up after deletion. However, cleanup failure or concurrent dependency updates may leave dangling references. Recommended coordinated deletion and dependency updates, atomic cleanup where supported, and a regression test for deleting a referenced target.
 
-## 12. Known Limitations
+### Activity 5 – Deployment and Production-Readiness Review
 
-- The current application supports a single workspace rather than multi-tenancy.
-- A heartbeat restoring service health does not automatically resolve an incident. An authorized operator must resolve it.
-- The current monitoring job runs within the backend process.
-- A request that has already passed authorization can finish if a role change occurs while its handler is running.
-- Production deployment and real-time behavior should be tested with the actual hosting configuration.
+**Objective:** Review deployment configuration and production-readiness risks.
 
-## 13. AI Development Experience – Code0
+**Code0 contribution:**
+- Inspected frontend and backend configuration.
+- Reviewed environment-variable validation, Express CORS, Socket.IO origin settings, API URL configuration, health checks, and error handling.
+- Identified deployment and scaling recommendations.
 
-The Frigga Cloud assessment required the use of the Code0 VS Code Extension during application development.
+**Independent verification:**
+- Checked the referenced configuration files and deployment-related source paths.
+- Distinguished confirmed configuration gaps from conditional risks that require runtime verification.
 
-The following section documents the development activities performed with Code0.
+**Outcome:** Identified that Express CORS does not currently use `CLIENT_ORIGIN`, the frontend API client falls back to a localhost URL when `VITE_API_URL` is missing, and the health endpoint does not verify database readiness. Also identified recommendations for production secret provisioning, structured logging, and multi-instance monitoring coordination.
 
-| No. | Development activity | How Code0 assisted | Independent verification and outcome |
-|---|---|---|---|
-| 1 | Project architecture and planning | [Describe your actual Code0 usage] | [Describe what you reviewed or verified] |
-| 2 | Backend API development | [Describe your actual Code0 usage] | [Mention API tests or manual checks] |
-| 3 | Database integration | [Describe your actual Code0 usage] | [Explain how you verified MongoDB operations] |
-| 4 | Authentication and authorization | [Describe your actual Code0 usage] | [Explain how you tested roles and access] |
-| 5 | Debugging and testing | [Describe your actual Code0 usage] | [Explain the bugs fixed and tests performed] |
+### Reflection
 
-### Independent Verification
+Code0 helped accelerate repository exploration, architecture understanding, test-coverage mapping, and identification of potential edge cases. Independent verification was important for checking the actual source code, understanding the limitations of existing tests, and distinguishing confirmed issues from recommendations.
 
-All AI-assisted implementation must be reviewed and understood before being accepted into the project. Important verification activities include:
+The five activities were primarily analysis and review tasks. They did not automatically imply that the reported improvements were implemented or that tests passed.
 
-- Reviewing generated code and understanding its purpose.
-- Running backend tests.
-- Checking API responses.
-- Validating MongoDB operations.
-- Testing user roles and access restrictions.
-- Testing service monitoring and incident workflows.
+## Future Improvements
 
-*Complete this section with the actual Code0 prompts, tasks, assistance received and verification you personally performed. Do not claim activities that did not happen.*
+- Configure an explicit production CORS allowlist for Express and Socket.IO.
+- Add production validation for the frontend API URL.
+- Implement a database readiness endpoint.
+- Add regression tests for dependency deletion and concurrent updates.
+- Expand frontend automated testing.
+- Improve structured logging and production monitoring.
+- Coordinate scheduled monitoring and real-time event broadcasting before scaling to multiple backend instances.
 
-## 14. Future Enhancements
+## Author
 
-- Multi-workspace support.
-- Advanced monitoring metrics and analytics.
-- Email and messaging notifications.
-- More detailed incident reporting.
-- Monitoring dashboards with historical performance data.
-- Integration with external monitoring systems.
+**OpsPulse – Infrastructure Monitoring & Incident Management Platform**
 
-## 15. Conclusion
+Developed as part of the Frigga Cloud Labs MERN technical assessment.
 
-OpsPulse demonstrates a full-stack MERN application for infrastructure monitoring and incident management.
-
-The project combines secure authentication, role-based authorization, automated service health checks, incident lifecycle management, MongoDB data persistence and real-time communication.
-
-It was developed to demonstrate practical software engineering skills, structured application development, API integration, database management, testing and deployment practices.
-
----
-
+GitHub: https://github.com/thanmayi14/opspulse-infrastructure-monitoring
